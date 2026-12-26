@@ -1,9 +1,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - "v*.*.*"
+  schedule:
+    - cron: 0 2 1-7 * 0
 
 jobs:
   build-module:
@@ -18,26 +21,10 @@ jobs:
         # 每个机型从对应 CN 完整固件包中提取组件, 产出一个模块 zip
         # version 即提取的固件版本, 也是 Release Assets 的命名后缀
         include:
-          - device: Xiaomi 14
-            codename: houji
-            version: OS3.0.5.0.WNCCNXM
-            rom: houji-ota_full-OS3.0.5.0.WNCCNXM-user-16.0-306ce971bf.zip
-          - device: Xiaomi 17
-            codename: pudding
-            version: OS3.0.319.0.WPCCNXM
-            rom: pudding-ota_full-OS3.0.319.0.WPCCNXM-user-16.0-95932c9372.zip
-          - device: Xiaomi 17 Pro
-            codename: pandora
-            version: OS3.0.319.0.WBLCNXM
-            rom: pandora-ota_full-OS3.0.319.0.WBLCNXM-user-16.0-2d01cf4d66.zip
-          - device: Xiaomi 17 Pro Max
-            codename: popsicle
-            version: OS3.0.319.0.WPBCNXM
-            rom: popsicle-ota_full-OS3.0.319.0.WPBCNXM-user-16.0-8219ec7790.zip
-          - device: Xiaomi 17 Ultra
-            codename: nezha
-            version: OS3.0.312.0.WPACNXM
-            rom: nezha-ota_full-OS3.0.312.0.WPACNXM-user-16.0-8e59f52054.zip
+          - device: Redmi Note 12 Turbo
+            codename: marble
+            version: OS3.0.5.0.VMRCNXM
+            rom: marble-ota_full-OS3.0.5.0.VMRCNXM-user-15.0-727afd7728.zip
 
     steps:
       - name: Checkout
@@ -92,10 +79,11 @@ jobs:
           name: MiPay4XiaomiEU-${{ matrix.version }}
           path: MiPay4XiaomiEU-${{ matrix.version }}.zip
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   release:
     name: Publish release
+    if: startsWith(github.ref, 'refs/tags/')
     needs: build-module
     runs-on: ubuntu-latest
     permissions:
